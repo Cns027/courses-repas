@@ -59,7 +59,29 @@ window.IDEES = [
   { id: 'filet-pur', title: 'Filet de porc, haricots et pommes de terre', slot: 'souper', t: 35, tags: [], ing: ['Filet de porc', 'Haricots verts', 'Pommes de terre', 'Moutarde'] },
   { id: 'galettes', title: 'Galettes jambon-œuf-fromage', slot: 'souper', t: 25, tags: [], ing: ['Galettes de sarrasin', 'Jambon', 'Œufs', 'Fromage râpé', 'Salade'] },
   { id: 'scampis', title: 'Scampis à l\'ail et riz', slot: 'souper', t: 20, tags: ['rapide'], ing: ['Scampis', 'Ail', 'Crème fraîche', 'Persil', 'Riz'] },
-  { id: 'poelee-legumes', title: 'Poêlée de légumes et œufs au plat', slot: 'souper', t: 20, tags: ['rapide', 'végé'], ing: ['Courgettes', 'Poivrons', 'Champignons', 'Oignon', 'Œufs', 'Pain'] }
+  { id: 'poelee-legumes', title: 'Poêlée de légumes et œufs au plat', slot: 'souper', t: 20, tags: ['rapide', 'végé'], ing: ['Courgettes', 'Poivrons', 'Champignons', 'Oignon', 'Œufs', 'Pain'] },
+
+  // ---------- Soupers rapides (20 min ou moins) ----------
+  { id: 'pates-saumon', title: 'Tagliatelles au saumon fumé et citron', slot: 'souper', t: 15, tags: ['rapide'], ing: ['Tagliatelles', 'Saumon fumé', 'Crème fraîche', 'Citron'] },
+  { id: 'quesadillas', title: 'Quesadillas poulet-fromage', slot: 'souper', t: 15, tags: ['rapide'], ing: ['Tortillas', 'Blanc de poulet', 'Fromage râpé', 'Poivrons', 'Maïs'] },
+  { id: 'omelette-paysanne', title: 'Omelette paysanne (pommes de terre, lardons)', slot: 'souper', t: 20, tags: ['rapide'], ing: ['Œufs', 'Pommes de terre', 'Lardons', 'Oignon', 'Salade'] },
+  { id: 'nouilles-scampis', title: 'Nouilles sautées aux scampis et brocolis', slot: 'souper', t: 15, tags: ['rapide'], ing: ['Nouilles', 'Scampis', 'Brocolis', 'Sauce soja', 'Ail'] },
+  { id: 'tortellini', title: 'Tortellini sauce tomate et parmesan', slot: 'souper', t: 12, tags: ['rapide', 'végé'], ing: ['Tortellini', 'Coulis de tomates', 'Parmesan'] },
+  { id: 'burgers', title: 'Burgers maison', slot: 'souper', t: 20, tags: ['rapide'], ing: ['Pains à burger', 'Haché', 'Fromage en tranches', 'Salade', 'Tomates', 'Oignon'] },
+  { id: 'hot-dogs', title: 'Hot-dogs et crudités', slot: 'souper', t: 15, tags: ['rapide'], ing: ['Pains à hot-dog', 'Saucisses de Francfort', 'Oignons frits', 'Moutarde', 'Cornichons', 'Carottes'] },
+  { id: 'riz-frit-poulet', title: 'Riz frit au poulet et légumes', slot: 'souper', t: 20, tags: ['rapide'], ing: ['Riz', 'Blanc de poulet', 'Légumes surgelés', 'Œufs', 'Sauce soja'] },
+  { id: 'pates-brocolis', title: 'Pâtes brocolis, ail et parmesan', slot: 'souper', t: 15, tags: ['rapide', 'végé'], ing: ['Pâtes', 'Brocolis', 'Ail', 'Parmesan'] },
+  { id: 'saumon-couscous', title: 'Saumon poêlé, semoule et courgettes', slot: 'souper', t: 20, tags: ['rapide'], ing: ['Saumon', 'Semoule', 'Courgettes', 'Citron'] },
+  { id: 'dinde-creme', title: 'Escalopes de dinde à la crème et champignons, riz', slot: 'souper', t: 20, tags: ['rapide'], ing: ['Escalopes de dinde', 'Champignons', 'Crème fraîche', 'Riz'] },
+  { id: 'gnocchis-tomate', title: 'Gnocchis tomate-mozzarella au four', slot: 'souper', t: 20, tags: ['rapide', 'végé'], ing: ['Gnocchis', 'Coulis de tomates', 'Mozzarella', 'Basilic'] },
+  { id: 'poisson-pane', title: 'Poisson pané, purée et petits pois', slot: 'souper', t: 15, tags: ['rapide'], ing: ['Poisson pané', 'Purée en flocons', 'Lait', 'Petits pois'] },
+  { id: 'curry-pois-chiches', title: 'Curry express de pois chiches et épinards', slot: 'souper', t: 20, tags: ['rapide', 'végé'], ing: ['Pois chiches', 'Lait de coco', 'Pâte de curry', 'Épinards', 'Riz'] },
+  { id: 'pita-poulet', title: 'Pitas au poulet façon kebab', slot: 'souper', t: 20, tags: ['rapide'], ing: ['Pitas', 'Blanc de poulet', 'Épices kebab', 'Salade', 'Tomates', 'Oignon rouge', 'Sauce yaourt'] },
+  { id: 'shakshuka', title: 'Shakshuka (œufs à la tomate et poivrons)', slot: 'souper', t: 20, tags: ['rapide', 'végé'], ing: ['Œufs', 'Tomates pelées', 'Poivrons', 'Oignon', 'Pain'] },
+  { id: 'pates-thon', title: 'Pâtes thon-tomate', slot: 'souper', t: 15, tags: ['rapide'], ing: ['Pâtes', 'Thon en boîte', 'Coulis de tomates', 'Oignon', 'Fromage râpé'] },
+  { id: 'croque-madame', title: 'Croque-madame et salade', slot: 'souper', t: 15, tags: ['rapide'], ing: ['Pain de mie', 'Jambon', 'Fromage râpé', 'Œufs', 'Salade'] },
+  { id: 'tartines-gratinees', title: 'Tartines gratinées champignons-jambon', slot: 'souper', t: 15, tags: ['rapide'], ing: ['Pain', 'Champignons', 'Jambon', 'Fromage râpé', 'Salade'] },
+  { id: 'chili-sin-carne', title: 'Chili sin carne express', slot: 'souper', t: 20, tags: ['rapide', 'végé', 'congélo'], ing: ['Haricots rouges', 'Maïs', 'Tomates pelées', 'Oignon', 'Épices fajitas', 'Riz'] }
 ];
 
 // Toujours supposés à la maison : jamais signalés comme manquants.
@@ -79,12 +101,12 @@ window.RAYONS = [
   { id: 'autre', label: 'Autre' }
 ];
 window.RAYON_DE = {
-  fruits: ['Salade', 'Tomates', 'Tomates cerises', 'Concombre', 'Avocat', 'Citron', 'Menthe', 'Persil', 'Ciboulette', 'Thym', 'Poireaux', 'Carottes', 'Pommes de terre', 'Oignon', 'Oignon rouge', 'Ail', 'Champignons', 'Haricots verts', 'Potiron', 'Courgettes', 'Aubergine', 'Poivrons', 'Brocolis', 'Épinards', 'Chicons', 'Céleri', 'Pommes', 'Bananes', 'Poires', 'Oranges', 'Fruits'],
-  viande: ['Haché', 'Jambon', 'Lardons', 'Bacon', 'Blanc de poulet', 'Poulet entier', 'Saucisses', 'Boulettes', 'Viande de bœuf à mijoter', 'Filet de porc', 'Américain préparé', 'Saumon', 'Cabillaud', 'Moules', 'Scampis', 'Crevettes grises', 'Saumon fumé', 'Charcuterie'],
-  frais: ['Œufs', 'Lait', 'Crème fraîche', 'Fromage râpé', 'Mozzarella', 'Parmesan', 'Feta', 'Reblochon', 'Fromage à raclette', 'Yaourts', 'Sauce yaourt', 'Pâte brisée', 'Pâte à pizza', 'Gnocchis', 'Falafels', 'Pesto', 'Fromage'],
-  epicerie: ['Pâtes', 'Spaghetti', 'Riz', 'Riz arborio', 'Semoule', 'Nouilles', 'Feuilles de lasagne', 'Lentilles corail', 'Lentilles en boîte', 'Pois chiches', 'Haricots rouges', 'Maïs', 'Petits pois', 'Thon en boîte', 'Coulis de tomates', 'Tomates pelées', 'Lait de coco', 'Pâte de curry', 'Curry en poudre', 'Épices couscous', 'Épices fajitas', 'Bouillon', 'Farine', 'Chapelure', 'Mayonnaise', 'Moutarde', 'Sauce soja', 'Sirop de Liège', 'Câpres', 'Olives', 'Cornichons', 'Compote de pommes', 'Tortillas', 'Bouchées feuilletées', 'Galettes de sarrasin', 'Café', 'Thé', 'Céréales', 'Confiture', 'Choco'],
-  surgeles: ['Frites', 'Glace'],
-  pain: ['Pain', 'Pain de mie', 'Pitas', 'Pain d\'épices', 'Pistolets'],
+  fruits: ['Basilic', 'Salade', 'Tomates', 'Tomates cerises', 'Concombre', 'Avocat', 'Citron', 'Menthe', 'Persil', 'Ciboulette', 'Thym', 'Poireaux', 'Carottes', 'Pommes de terre', 'Oignon', 'Oignon rouge', 'Ail', 'Champignons', 'Haricots verts', 'Potiron', 'Courgettes', 'Aubergine', 'Poivrons', 'Brocolis', 'Épinards', 'Chicons', 'Céleri', 'Pommes', 'Bananes', 'Poires', 'Oranges', 'Fruits'],
+  viande: ['Escalopes de dinde', 'Saucisses de Francfort', 'Haché', 'Jambon', 'Lardons', 'Bacon', 'Blanc de poulet', 'Poulet entier', 'Saucisses', 'Boulettes', 'Viande de bœuf à mijoter', 'Filet de porc', 'Américain préparé', 'Saumon', 'Cabillaud', 'Moules', 'Scampis', 'Crevettes grises', 'Saumon fumé', 'Charcuterie'],
+  frais: ['Tortellini', 'Fromage en tranches', 'Œufs', 'Lait', 'Crème fraîche', 'Fromage râpé', 'Mozzarella', 'Parmesan', 'Feta', 'Reblochon', 'Fromage à raclette', 'Yaourts', 'Sauce yaourt', 'Pâte brisée', 'Pâte à pizza', 'Gnocchis', 'Falafels', 'Pesto', 'Fromage'],
+  epicerie: ['Tagliatelles', 'Oignons frits', 'Purée en flocons', 'Épices kebab', 'Pâtes', 'Spaghetti', 'Riz', 'Riz arborio', 'Semoule', 'Nouilles', 'Feuilles de lasagne', 'Lentilles corail', 'Lentilles en boîte', 'Pois chiches', 'Haricots rouges', 'Maïs', 'Petits pois', 'Thon en boîte', 'Coulis de tomates', 'Tomates pelées', 'Lait de coco', 'Pâte de curry', 'Curry en poudre', 'Épices couscous', 'Épices fajitas', 'Bouillon', 'Farine', 'Chapelure', 'Mayonnaise', 'Moutarde', 'Sauce soja', 'Sirop de Liège', 'Câpres', 'Olives', 'Cornichons', 'Compote de pommes', 'Tortillas', 'Bouchées feuilletées', 'Galettes de sarrasin', 'Café', 'Thé', 'Céréales', 'Confiture', 'Choco'],
+  surgeles: ['Légumes surgelés', 'Poisson pané', 'Frites', 'Glace'],
+  pain: ['Pains à burger', 'Pains à hot-dog', 'Pain', 'Pain de mie', 'Pitas', 'Pain d\'épices', 'Pistolets'],
   boissons: ['Bière brune', 'Eau pétillante', 'Jus d\'orange', 'Lait'],
   bebe: ['Lait en poudre', 'Langes', 'Lingettes', 'Petits pots'],
   maison: ['Papier toilette', 'Essuie-tout', 'Liquide vaisselle', 'Lessive', 'Sacs poubelle', 'Pastilles lave-vaisselle']

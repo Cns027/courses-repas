@@ -1,5 +1,5 @@
 // Service worker de « Courses & repas » (limité au dossier courses/) : l'app s'ouvre aussi hors connexion.
-const CACHE = 'courses-v2';
+const CACHE = 'courses-v3';
 const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'idees.js', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png',
   'config.js', 'vendor/supabase.js', 'fonts.css', 'confidentialite.html', 'fonts/nunito-latin-400-normal.woff2', 'fonts/nunito-latin-600-normal.woff2',
   'fonts/nunito-latin-700-normal.woff2', 'fonts/baloo-2-latin-700-normal.woff2'];
