@@ -8,10 +8,10 @@ App iPhone (web installable) pour la liste de courses et les repas de la semaine
 - **Courses** : liste rangée par rayon ; on coche ce qui est dans le caddie ; « Terminer les courses » (magasin et montant
   facultatifs) met les articles dans « À la maison » et garde l'historique avec le total du mois.
 - **À la maison** : ce qu'on a dans le frigo et les armoires ; « Fini » remet l'article sur la liste.
-- **Recettes** : vignettes avec photo, rangées par catégorie (plats belges, pâtes, viande, poisson, œufs, végé, soupes, salades…).
+- **Recettes** : vignettes illustrées (couleur de la catégorie et icône du plat), rangées par catégorie (plats belges, pâtes, viande, poisson, œufs, végé, soupes, salades…).
   On coche les recettes qui tentent, puis « Planifier » les place sur les prochaines cases libres de la semaine
   et « Courses » ajoute ce qui manque à la liste. Touchez un plat pour voir ses ingrédients.
-  Chaque recette a sa photo (sur la vignette et en grand dans la fiche).
+  Dans la fiche, « Voir une photo du plat » affiche une photo du plat si on le souhaite.
   57 dîners et soupers tirés des recettes de [Delhaize](https://www.delhaize.be/fr/recettes) (`idees.js`,
   dont des plats belges) et les recettes de la famille, classés par ce qu'il reste à acheter ; filtres rapide
   (30 min ou moins), se congèle, végé, presque tout à la maison. L'app ne reprend que le nom du plat et ses
@@ -49,5 +49,5 @@ App iPhone (web installable) pour la liste de courses et les repas de la semaine
 Les 57 photos de plats viennent de [Wikimedia Commons](https://commons.wikimedia.org) et sont sous licence libre
 (CC0, domaine public, CC BY ou CC BY-SA). Elles sont recadrées et hébergées avec l'app (`photos/`), donc aucune
 requête ne part vers un autre site. L'auteur, la licence et le lien vers le fichier d'origine sont dans `photos.js`
-et s'affichent sous chaque photo dans la fiche de la recette.
+et s'affichent sous la photo quand on l'ouvre dans la fiche de la recette.
 
