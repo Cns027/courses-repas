@@ -60,7 +60,8 @@ try{
  check(await p.evaluate(()=>{const i=document.querySelector('#vIdees [data-open="i:croque"] img');return i.complete&&i.naturalWidth===640}),'miniature chargée');
  await p.click('#vIdees [data-open="i:quiche-lorraine"]');await p.waitForTimeout(250);
  check(await p.evaluate(()=>{const i=document.querySelector('#sheet .hero img');return !!i&&i.complete&&i.naturalWidth===640}),'grande photo');
- check(/Arnaud 25.*CC0.*Wikimedia Commons/.test(await txt(p,'#sheet figcaption')),'crédit photo');await p.screenshot({path:SP+'/courses-photo.png'});
+ check(/Arnaud 25.*CC0.*Wikimedia Commons/.test(await txt(p,'#sheet figcaption')),'crédit photo');
+ check(await p.evaluate(()=>{const s=document.querySelector('#sheet'),i=s.querySelector('.hero img').getBoundingClientRect(),d=document.querySelector('#dlg').getBoundingClientRect();return s.scrollWidth<=s.clientWidth+1&&Math.abs(i.width-d.width)<2&&i.left>=d.left-1}),'photo à la largeur de la fiche');await p.screenshot({path:SP+'/courses-photo.png'});
  await p.keyboard.press('Escape');await p.waitForTimeout(100);
  await p.click('#vIdees [data-open="i:waterzooi"]');await p.waitForTimeout(100);
  check(/Waterzooi-de-poulet/.test(await p.evaluate(()=>(document.querySelector('#sheet a.src')||{}).href||'')),'fiche avec lien Delhaize');
