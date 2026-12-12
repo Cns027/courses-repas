@@ -440,8 +440,6 @@ const saveSel = () => localStorage.setItem('cr:sel', JSON.stringify([...S.sel]))
 const selIdeas = () => [...S.sel].map(ideaById).filter(Boolean);
 // Photos des recettes (photos/<id>.webp et <id>-s.webp, crédits dans photos.js).
 const photoOf = i => i && !i.mine && i.id && window.PHOTOS ? window.PHOTOS[i.id.slice(2)] : null;
-const thumbHtml = i => photoOf(i) ? '<img class="th" src="photos/' + esc(i.id.slice(2)) + '-s.webp" alt="" width="60" height="60" loading="lazy" decoding="async">'
-  : '<span class="th ph" aria-hidden="true">' + esc((i.title || '?').charAt(0)) + '</span>';
 function heroHtml(i) {
   const p = photoOf(i); if (!p) return '';
   const lic = p.licUrl ? '<a href="' + esc(p.licUrl) + '" target="_blank" rel="noopener">' + esc(p.lic) + '</a>' : esc(p.lic);
@@ -451,12 +449,13 @@ function heroHtml(i) {
 const catLabel = id => (window.CATEGORIES.find(c => c.id === id) || { label: 'Autres' }).label;
 const catOf = i => i.mine ? 'mine' : i.cat || 'autre';
 const ingSt = n => hasHome(n) ? '<span class="ok">À la maison</span>' : (itemOf(n) || {}).list ? '<span class="on">Sur la liste</span>' : '<span class="no">Manque</span>';
-function recipeRow({ i, s }) {
-  const on = S.sel.has(i.id);
-  const meta = [i.t ? i.t + ' min' : '', ...(i.tags || [])].filter(Boolean).join(' · ');
-  return '<li class="row rec' + (on ? ' on' : '') + '"><button class="sel" data-sel="' + esc(i.id) + '" aria-pressed="' + on + '" aria-label="Choisir : ' + esc(i.title) + '"><span class="box"><svg><use href="#i-check"/></svg></span></button>'
-    + '<button class="open" data-open="' + esc(i.id) + '">' + thumbHtml(i) + '<span class="tx"><span class="nm">' + esc(i.title) + '</span><span class="meta">' + esc(meta) + (meta ? ' · ' : '')
-    + (s.ratio === 1 ? '<span class="ok">tout est à la maison</span>' : s.have + '/' + s.total + ' à la maison') + '</span></span></button></li>';
+// Une vignette : photo, nom, temps et ce qu'on a déjà ; case à cocher dans le coin de la photo.
+function recipeTile({ i, s }) {
+  const on = S.sel.has(i.id), slug = i.id.slice(2);
+  const pic = photoOf(i) ? '<img src="photos/' + esc(slug) + '.webp" alt="" width="640" height="400" loading="lazy" decoding="async">' : '<span class="ph" aria-hidden="true">' + esc((i.title || '?').charAt(0)) + '</span>';
+  return '<li class="tile' + (on ? ' on' : '') + '"><button class="open" data-open="' + esc(i.id) + '">' + pic + '<span class="tx"><span class="nm">' + esc(i.title) + '</span><span class="meta">'
+    + (i.t ? i.t + ' min · ' : '') + (s.ratio === 1 ? '<span class="ok">tout est là</span>' : s.have + '/' + s.total + ' à la maison') + '</span></span></button>'
+    + '<button class="sel" data-sel="' + esc(i.id) + '" aria-pressed="' + on + '" aria-label="Choisir : ' + esc(i.title) + '"><span class="box"><svg><use href="#i-check"/></svg></span></button></li>';
 }
 function renderIdees() {
   const q = norm(S.ideeQ), f = S.ideeF;
@@ -468,8 +467,8 @@ function renderIdees() {
     + '<input id="ideeQ" type="search" placeholder="Chercher un plat, un ingrédient…" value="' + esc(S.ideeQ) + '" aria-label="Chercher">'
     + '<div class="filters">' + F.map(([k, l]) => '<button class="chip" data-if="' + k + '" aria-pressed="' + (f === k) + '">' + l + '</button>').join('') + '</div>'
     + (cats.length > 1 ? '<nav class="cats" aria-label="Catégories">' + cats.map(c => '<button class="chip" data-go="' + c.id + '">' + esc(c.label) + ' <small>' + c.xs.length + '</small></button>').join('') + '</nav>' : '')
-    + '<p class="note">Cochez les recettes qui vous tentent, puis planifiez-les ou ajoutez ce qui manque à la liste. Touchez un plat pour voir ses ingrédients.</p>';
-  h += cats.length ? cats.map(c => '<section class="group" id="cat-' + c.id + '"><h3>' + esc(c.label) + ' <small>' + c.xs.length + '</small></h3><ul class="rows">' + c.xs.map(recipeRow).join('') + '</ul></section>').join('')
+    + '<p class="note">Cochez ✓ les plats qui vous tentent, puis planifiez-les ou ajoutez ce qui manque à la liste. Touchez une photo pour voir la recette.</p>';
+  h += cats.length ? cats.map(c => '<section class="cat" id="cat-' + c.id + '"><h3>' + esc(c.label) + ' <small>' + c.xs.length + '</small></h3><ul class="tiles">' + c.xs.map(recipeTile).join('') + '</ul></section>').join('')
     : '<div class="empty card"><b>Aucune recette trouvée</b>Essayez un autre mot ou un autre filtre.</div>';
   h += '<button class="btn ghost wide" data-newrec><svg><use href="#i-plus"/></svg>Ajouter une recette à nous</button>';
   $('#vIdees').innerHTML = h;
@@ -489,7 +488,7 @@ function toggleSel(id) {
   if (S.sel.has(id)) S.sel.delete(id); else S.sel.add(id);
   saveSel();
   const b = document.querySelector('#vIdees [data-sel="' + CSS.escape(id) + '"]');
-  if (b) { b.setAttribute('aria-pressed', S.sel.has(id)); b.closest('.row').classList.toggle('on', S.sel.has(id)) }
+  if (b) { b.setAttribute('aria-pressed', S.sel.has(id)); b.closest('.tile').classList.toggle('on', S.sel.has(id)) }
   selBar();
 }
 // Ingrédients qui manquent pour les recettes cochées (pas encore sur la liste).

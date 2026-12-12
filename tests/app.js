@@ -51,13 +51,13 @@ try{
  await p.click('#vPlacard [data-have="Riz"]');await p.waitForTimeout(100);check(await p.evaluate(()=>__db.cuisine_items.some(i=>i.key==='riz'&&i.home)),'riz ajouté');
  // Recettes : rangées par catégorie, fiche, sélection multiple → planifier et courses.
  await p.click('[data-tab=idees]');await p.waitForTimeout(150);await p.screenshot({path:SP+'/courses-idees.png'});
- console.log('catégories',(await p.locator('#vIdees section.group h3').allInnerTexts()).join(' | '));
- check(await p.locator('#vIdees section.group').count()>=5,'recettes rangées par catégorie');
- await p.click('[data-is=tous]');await p.waitForTimeout(100);check(await p.locator('#vIdees .rec').count()===57,'57 recettes');
+ console.log('catégories',(await p.locator('#vIdees section.cat h3').allInnerTexts()).join(' | '));
+ check(await p.locator('#vIdees section.cat').count()>=5,'recettes rangées par catégorie');
+ await p.click('[data-is=tous]');await p.waitForTimeout(100);check(await p.locator('#vIdees .tile').count()===57,'57 recettes');
  const nPhotos=await p.evaluate(()=>Object.keys(window.PHOTOS).length);
- check(await p.locator('#vIdees .rec img.th').count()===await p.evaluate(()=>window.IDEES.filter(i=>window.PHOTOS[i.id]).length),'miniatures');
- await p.locator('#vIdees [data-open="i:croque"] img.th').scrollIntoViewIfNeeded();await p.waitForTimeout(300);
- check(await p.evaluate(()=>{const i=document.querySelector('#vIdees [data-open="i:croque"] img.th');return i.complete&&i.naturalWidth===120}),'miniature chargée');
+ check(await p.locator('#vIdees .tile img').count()===await p.evaluate(()=>window.IDEES.filter(i=>window.PHOTOS[i.id]).length),'vignettes avec photo');
+ await p.locator('#vIdees [data-open="i:croque"] img').scrollIntoViewIfNeeded();await p.waitForTimeout(300);
+ check(await p.evaluate(()=>{const i=document.querySelector('#vIdees [data-open="i:croque"] img');return i.complete&&i.naturalWidth===640}),'miniature chargée');
  await p.click('#vIdees [data-open="i:quiche-lorraine"]');await p.waitForTimeout(250);
  check(await p.evaluate(()=>{const i=document.querySelector('#sheet .hero img');return !!i&&i.complete&&i.naturalWidth===640}),'grande photo');
  check(/Arnaud 25.*CC0.*Wikimedia Commons/.test(await txt(p,'#sheet figcaption')),'crédit photo');await p.screenshot({path:SP+'/courses-photo.png'});
@@ -68,7 +68,7 @@ try{
  await p.click('#sheet [value=sel]');await p.waitForTimeout(100);
  for(const id of ['i:stoemp','i:shakshuka'])await p.click(`#vIdees [data-sel="${id}"]`);
  await p.waitForTimeout(100);check((await txt(p,'#selBar')).includes('3 recettes'),'barre de sélection');
- check(await p.locator('#vIdees .rec.on').count()===3,'lignes cochées');await p.screenshot({path:SP+'/courses-selection.png'});
+ check(await p.locator('#vIdees .tile.on').count()===3,'lignes cochées');await p.screenshot({path:SP+'/courses-selection.png'});
  const listBefore=await p.evaluate(()=>__db.cuisine_items.filter(i=>i.list).length);
  await p.click('[data-selshop]');await p.waitForTimeout(150);
  check(await p.evaluate(()=>__db.cuisine_items.filter(i=>i.list).length)>listBefore,'courses des recettes choisies');

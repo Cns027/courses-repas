@@ -1,5 +1,5 @@
 // Photos des recettes : Wikimedia Commons, sous licence libre (CC0, CC BY, CC BY-SA, domaine public).
-// Fichiers : photos/<id>.webp (640×400) et photos/<id>-s.webp (120×120), recadrés depuis l'original.
+// Fichiers : photos/<id>.webp (640×400), recadrés depuis l'original.
 // file = nom du fichier sur commons.wikimedia.org, by = auteur, lic = licence, licUrl = texte de la licence.
 window.PHOTOS = {
   "croque": {"file": "Croque_Monsieur_and_salad_at_Paris_Bakery.jpg", "by": "Ruth Hartnup", "lic": "CC BY 2.0", "licUrl": "https://creativecommons.org/licenses/by/2.0"},
