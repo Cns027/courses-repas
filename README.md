@@ -11,6 +11,7 @@ App iPhone (web installable) pour la liste de courses et les repas de la semaine
 - **Recettes** : page rangée par catégorie (plats belges, pâtes, viande, poisson, œufs, végé, soupes, salades…).
   On coche les recettes qui tentent, puis « Planifier » les place sur les prochaines cases libres de la semaine
   et « Courses » ajoute ce qui manque à la liste. Touchez un plat pour voir ses ingrédients.
+  Chaque recette a une photo (miniature dans la liste, grande photo dans la fiche).
   57 dîners et soupers tirés des recettes de [Delhaize](https://www.delhaize.be/fr/recettes) (`idees.js`,
   dont des plats belges) et les recettes de la famille, classés par ce qu'il reste à acheter ; filtres rapide
   (30 min ou moins), se congèle, végé, presque tout à la maison. L'app ne reprend que le nom du plat et ses
@@ -42,3 +43,11 @@ App iPhone (web installable) pour la liste de courses et les repas de la semaine
 - Tests : `tests/run.sh` ouvre l'app dans Chromium (Playwright) avec une fausse base (`tests/fake-supabase.js`) et
   parcourt tous les écrans ; aucune donnée réelle n'est utilisée.
 - Polices Nunito et Baloo 2 incluses (licence SIL OFL, `fonts/`).
+
+## Photos
+
+Les 57 photos de plats viennent de [Wikimedia Commons](https://commons.wikimedia.org) et sont sous licence libre
+(CC0, domaine public, CC BY ou CC BY-SA). Elles sont recadrées et hébergées avec l'app (`photos/`), donc aucune
+requête ne part vers un autre site. L'auteur, la licence et le lien vers le fichier d'origine sont dans `photos.js`
+et s'affichent sous chaque photo dans la fiche de la recette.
+

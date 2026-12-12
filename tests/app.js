@@ -54,6 +54,14 @@ try{
  console.log('catégories',(await p.locator('#vIdees section.group h3').allInnerTexts()).join(' | '));
  check(await p.locator('#vIdees section.group').count()>=5,'recettes rangées par catégorie');
  await p.click('[data-is=tous]');await p.waitForTimeout(100);check(await p.locator('#vIdees .rec').count()===57,'57 recettes');
+ const nPhotos=await p.evaluate(()=>Object.keys(window.PHOTOS).length);
+ check(await p.locator('#vIdees .rec img.th').count()===await p.evaluate(()=>window.IDEES.filter(i=>window.PHOTOS[i.id]).length),'miniatures');
+ await p.locator('#vIdees [data-open="i:croque"] img.th').scrollIntoViewIfNeeded();await p.waitForTimeout(300);
+ check(await p.evaluate(()=>{const i=document.querySelector('#vIdees [data-open="i:croque"] img.th');return i.complete&&i.naturalWidth===120}),'miniature chargée');
+ await p.click('#vIdees [data-open="i:quiche-lorraine"]');await p.waitForTimeout(250);
+ check(await p.evaluate(()=>{const i=document.querySelector('#sheet .hero img');return !!i&&i.complete&&i.naturalWidth===640}),'grande photo');
+ check(/Arnaud 25.*CC0.*Wikimedia Commons/.test(await txt(p,'#sheet figcaption')),'crédit photo');await p.screenshot({path:SP+'/courses-photo.png'});
+ await p.keyboard.press('Escape');await p.waitForTimeout(100);
  await p.click('#vIdees [data-open="i:waterzooi"]');await p.waitForTimeout(100);
  check(/Waterzooi-de-poulet/.test(await p.evaluate(()=>(document.querySelector('#sheet a.src')||{}).href||'')),'fiche avec lien Delhaize');
  check(await p.locator('#sheet .ings li').count()===5,'fiche : ingrédients');await p.screenshot({path:SP+'/courses-fiche.png'});

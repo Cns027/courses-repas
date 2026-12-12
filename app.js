@@ -438,6 +438,16 @@ const srcLink = i => i && i.src ? '<a class="src" href="' + esc(i.src) + '" targ
 S.sel = new Set(JSON.parse(localStorage.getItem('cr:sel') || '[]')); // recettes cochées
 const saveSel = () => localStorage.setItem('cr:sel', JSON.stringify([...S.sel]));
 const selIdeas = () => [...S.sel].map(ideaById).filter(Boolean);
+// Photos des recettes (photos/<id>.webp et <id>-s.webp, crédits dans photos.js).
+const photoOf = i => i && !i.mine && i.id && window.PHOTOS ? window.PHOTOS[i.id.slice(2)] : null;
+const thumbHtml = i => photoOf(i) ? '<img class="th" src="photos/' + esc(i.id.slice(2)) + '-s.webp" alt="" width="60" height="60" loading="lazy" decoding="async">'
+  : '<span class="th ph" aria-hidden="true">' + esc((i.title || '?').charAt(0)) + '</span>';
+function heroHtml(i) {
+  const p = photoOf(i); if (!p) return '';
+  const lic = p.licUrl ? '<a href="' + esc(p.licUrl) + '" target="_blank" rel="noopener">' + esc(p.lic) + '</a>' : esc(p.lic);
+  return '<figure class="hero"><img src="photos/' + esc(i.id.slice(2)) + '.webp" alt="' + esc(i.title) + '" width="640" height="400" decoding="async">'
+    + '<figcaption>Photo : <a href="https://commons.wikimedia.org/wiki/File:' + esc(encodeURIComponent(p.file.replace(/ /g, '_'))) + '" target="_blank" rel="noopener">' + esc(p.by) + '</a>, ' + lic + ', via Wikimedia Commons</figcaption></figure>';
+}
 const catLabel = id => (window.CATEGORIES.find(c => c.id === id) || { label: 'Autres' }).label;
 const catOf = i => i.mine ? 'mine' : i.cat || 'autre';
 const ingSt = n => hasHome(n) ? '<span class="ok">À la maison</span>' : (itemOf(n) || {}).list ? '<span class="on">Sur la liste</span>' : '<span class="no">Manque</span>';
@@ -445,7 +455,7 @@ function recipeRow({ i, s }) {
   const on = S.sel.has(i.id);
   const meta = [i.t ? i.t + ' min' : '', ...(i.tags || [])].filter(Boolean).join(' · ');
   return '<li class="row rec' + (on ? ' on' : '') + '"><button class="sel" data-sel="' + esc(i.id) + '" aria-pressed="' + on + '" aria-label="Choisir : ' + esc(i.title) + '"><span class="box"><svg><use href="#i-check"/></svg></span></button>'
-    + '<button class="open" data-open="' + esc(i.id) + '"><span><span class="nm">' + esc(i.title) + '</span><span class="meta">' + esc(meta) + (meta ? ' · ' : '')
+    + '<button class="open" data-open="' + esc(i.id) + '">' + thumbHtml(i) + '<span class="tx"><span class="nm">' + esc(i.title) + '</span><span class="meta">' + esc(meta) + (meta ? ' · ' : '')
     + (s.ratio === 1 ? '<span class="ok">tout est à la maison</span>' : s.have + '/' + s.total + ' à la maison') + '</span></span></button></li>';
 }
 function renderIdees() {
@@ -525,7 +535,7 @@ function recipeView(i) {
   if (!i) return;
   const s = scoreOf(i), on = S.sel.has(i.id);
   const info = [i.t ? i.t + ' min' : '', i.slot === 'tous' ? 'Dîner ou souper' : slotLabel(i.slot), i.mine ? 'Nos recettes' : catLabel(i.cat)].filter(Boolean).join(' · ');
-  openSheet('<h2>' + esc(i.title) + '</h2><p class="note">' + esc(info) + (i.tags || []).map(t => '<span class="tag">' + t + '</span>').join('') + '</p>'
+  openSheet(heroHtml(i) + '<h2>' + esc(i.title) + '</h2><p class="note">' + esc(info) + (i.tags || []).map(t => '<span class="tag">' + t + '</span>').join('') + '</p>'
     + (i.ing.length ? '<ul class="ings">' + i.ing.map(n => '<li>' + esc(n) + ingSt(n) + '</li>').join('') + '</ul>' : '')
     + (i.note ? '<p class="note">' + esc(i.note) + '</p>' : '') + srcLink(i)
     + (s.miss.some(n => !(itemOf(n) || {}).list) ? '<button class="btn ghost" value="shop">Ajouter ce qui manque à la liste</button>' : '')
@@ -611,7 +621,7 @@ function mealSheet(day, slot) {
   const st = n => hasHome(n) ? '<span class="ok">À la maison</span>' : (itemOf(n) || {}).list ? '<span class="on">Sur la liste</span>' : '<span class="no">Manque</span>';
   const miss = ing.filter(n => !hasHome(n) && !(itemOf(n) || {}).list);
   const idea = m.recipe && ideaById(m.recipe);
-  openSheet('<h2>' + esc(m.title) + '</h2><p class="note">' + slotLabel(slot) + ' · ' + dayName(day) + ' ' + dayShort(day) + '</p>'
+  openSheet(heroHtml(idea) + '<h2>' + esc(m.title) + '</h2><p class="note">' + slotLabel(slot) + ' · ' + dayName(day) + ' ' + dayShort(day) + '</p>'
     + (ing.length ? '<ul class="ings">' + ing.map(n => '<li>' + esc(n) + st(n) + '</li>').join('') + '</ul>' : '<p class="note">Pas d\'ingrédients notés pour ce repas.</p>')
     + (idea && idea.note ? '<p class="note">' + esc(idea.note) + '</p>' : '')
     + srcLink(idea)
