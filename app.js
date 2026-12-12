@@ -433,13 +433,15 @@ function itemSheet(it) {
 }
 
 /* ----- Idées ----- */
+// Lien vers la recette d'origine (préparation complète sur le site source).
+const srcLink = i => i && i.src ? '<a class="src" href="' + esc(i.src) + '" target="_blank" rel="noopener">Voir la recette sur ' + esc(window.SOURCE || 'le site') + ' ↗</a>' : '';
 function ideaCard(x, ctx) {
   const { i, s } = x;
   const info = [i.t ? i.t + ' min' : '', slotLabel(i.slot === 'tous' ? 'tous' : i.slot)].filter(Boolean).join(' · ');
   return '<article class="idea"><div class="hd"><div><h3>' + esc(i.title) + (i.mine ? '<span class="tag mine">maison</span>' : '') + (i.tags || []).map(t => '<span class="tag">' + t + '</span>').join('') + '</h3><div class="info">' + esc(info) + '</div></div>'
     + '<span class="score' + (s.ratio === 1 ? ' full' : '') + '">' + (s.ratio === 1 ? 'Tout est là' : s.have + '/' + s.total) + '</span></div>'
     + '<div class="chips">' + i.ing.map(n => '<span class="chip ' + (hasHome(n) ? 'have' : 'miss') + '">' + esc(n) + '</span>').join('') + '</div>'
-    + (i.note ? '<p class="note">' + esc(i.note) + '</p>' : '')
+    + (i.note ? '<p class="note">' + esc(i.note) + '</p>' : '') + srcLink(i)
     + '<div class="btns"><button class="btn small" data-plan="' + esc(i.id) + '">Planifier</button>' + (s.miss.length ? '<button class="btn small ghost" style="background:var(--paper)" data-shop="' + esc(i.id) + '">Ajouter ce qui manque (' + s.miss.length + ')</button>' : '') + (i.mine ? '<button class="btn small ghost" style="background:var(--paper)" data-rec="' + esc(i.rid) + '">Modifier</button>' : '') + '</div></article>';
 }
 function renderIdees() {
@@ -529,6 +531,7 @@ function mealSheet(day, slot) {
   openSheet('<h2>' + esc(m.title) + '</h2><p class="note">' + slotLabel(slot) + ' · ' + dayName(day) + ' ' + dayShort(day) + '</p>'
     + (ing.length ? '<ul class="ings">' + ing.map(n => '<li>' + esc(n) + st(n) + '</li>').join('') + '</ul>' : '<p class="note">Pas d\'ingrédients notés pour ce repas.</p>')
     + (idea && idea.note ? '<p class="note">' + esc(idea.note) + '</p>' : '')
+    + srcLink(idea)
     + (miss.length ? '<button class="btn" value="shop">Ajouter ce qui manque à la liste (' + miss.length + ')</button>' : '')
     + '<label>Déplacer au <select name="day">' + Array.from({ length: 14 }, (_, i) => ymd(dayAt(i - 1))).map(d => '<option value="' + d + '"' + (d === day ? ' selected' : '') + '>' + dayName(d) + ' ' + dayShort(d) + '</option>').join('') + '</select></label>'
     + '<div class="seg" role="group" aria-label="Moment">' + SLOTS.map(s => '<button type="button" data-ps="' + s.id + '" aria-pressed="' + (s.id === slot) + '">' + s.label + '</button>').join('') + '</div>'

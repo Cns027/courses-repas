@@ -112,6 +112,7 @@ button.chip[aria-pressed=true]{background:var(--deep);color:var(--onDeep);border
 .idea .info{font-size:13.5px;color:var(--soft);font-weight:700;margin-top:2px}
 .score{flex:none;font-weight:800;font-size:13px;border-radius:999px;padding:4px 10px;background:var(--paper)}
 .score.full{background:var(--deep);color:var(--onDeep)}
+a.src{display:inline-block;color:var(--deep);font-weight:700;font-size:14.5px;text-decoration:underline;text-underline-offset:3px;padding:6px 0;min-height:32px}
 .idea .btns{display:flex;gap:8px;flex-wrap:wrap}
 .tag{font-size:12px;font-weight:800;border-radius:6px;padding:1px 6px;background:var(--sun);color:var(--ink);margin-left:4px;vertical-align:1px}
 .tag.mine{background:var(--teal)}

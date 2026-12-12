@@ -22,7 +22,11 @@ try{
  // Choisir un repas pour une case vide.
  await p.click('.meal.add[data-meal$="|souper"]');await p.waitForTimeout(150);await p.fill('#sheet [name=q]','carbonara');await p.waitForTimeout(100);
  await p.click('#sheet [data-pick="i:carbonara"]');await p.waitForTimeout(200);
- check((await txt(p,'#vRepas')).includes('Pâtes carbonara'),'carbonara planifiée');
+ check((await txt(p,'#vRepas')).includes('Spaghetti alla carbonara'),'carbonara planifiée');
+ // Fiche du repas : lien vers la recette Delhaize.
+ await p.click('.meal:not(.add)[data-meal$="|souper"]:has-text("carbonara")');await p.waitForTimeout(100);
+ check(/delhaize\.be\/fr\/recettes\/recetteDetails\/Spaghetti-alla-carbonara/.test(await p.evaluate(()=>(document.querySelector('#sheet a.src')||{}).href||'')),'lien recette dans la fiche');
+ await p.keyboard.press('Escape');await p.waitForTimeout(100);
  // Proposer des repas pour les cases vides.
  await p.click('#vRepas > button[data-fill]');await p.waitForTimeout(150);const nprop=await p.locator('#sheet [data-k]').count();console.log('propositions',nprop);
  await p.screenshot({path:SP+'/courses-propose.png'});await p.click('#sheet [value=ok]');await p.waitForTimeout(200);
@@ -48,6 +52,7 @@ try{
  // Idées : classement, planifier, recette maison.
  await p.click('[data-tab=idees]');await p.waitForTimeout(150);await p.screenshot({path:SP+'/courses-idees.png'});
  console.log('top idée',(await txt(p,'.idea h3')));
+ check(await p.locator('.idea a.src[target=_blank]').count()===await p.locator('.idea').count(),'chaque idée a son lien');
  await p.click('[data-is=diner]');await p.click('[data-if=rapide]');await p.waitForTimeout(100);console.log('rapides midi',await p.locator('.idea').count());
  await p.click('.idea [data-plan]');await p.waitForTimeout(100);await p.click('#sheet [value=ok]');await p.waitForTimeout(150);
  await p.click('[data-newrec]');await p.fill('#sheet [name=title]','lasagnes de mamie');await p.fill('#sheet [name=ing]','Haché\nFeuilles de lasagne\nBéchamel');await p.click('#sheet [value=ok]');await p.waitForTimeout(200);
