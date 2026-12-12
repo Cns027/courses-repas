@@ -1,7 +1,7 @@
 // Tous les écrans : planning, ce qui manque, liste de courses, à la maison, idées, courses faites.
 const {chromium}=require('playwright');const fs=require('fs');const SP=__dirname;
 (async()=>{const b=await chromium.launch();const errs=[];
-const page=async(init,scheme)=>{const p=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:2,colorScheme:scheme||'light'});p.on('pageerror',e=>errs.push(e.message));if(init)await p.addInitScript(init);
+const page=async(init,scheme)=>{const p=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:2,colorScheme:scheme||'light'});p.on('pageerror',e=>errs.push(e.message+' @ '+(e.stack||'').split('\n').slice(1,3).join(' ')));if(init)await p.addInitScript(init);
  await p.route('**/vendor/supabase.js',r=>r.fulfill({contentType:'text/javascript',body:fs.readFileSync(SP+'/fake-supabase.js','utf8')}));await p.route('**/sw.js',r=>r.fulfill({status:404,body:''}));
  await p.goto('http://localhost:8773/');await p.waitForTimeout(600);return p};
 const check=(c,m)=>{if(!c)errs.push('TEST '+m)};
@@ -49,12 +49,28 @@ try{
  await p.click(`[data-fini="${await p.evaluate(()=>__db.cuisine_items.find(i=>i.key==='lait').id)}"]`);await p.waitForTimeout(150);
  check(await p.evaluate(()=>__db.cuisine_items.find(i=>i.key==='lait').list),'lait fini → liste');
  await p.click('#vPlacard [data-have="Riz"]');await p.waitForTimeout(100);check(await p.evaluate(()=>__db.cuisine_items.some(i=>i.key==='riz'&&i.home)),'riz ajouté');
- // Idées : classement, planifier, recette maison.
+ // Recettes : rangées par catégorie, fiche, sélection multiple → planifier et courses.
  await p.click('[data-tab=idees]');await p.waitForTimeout(150);await p.screenshot({path:SP+'/courses-idees.png'});
- console.log('top idée',(await txt(p,'.idea h3')));
- check(await p.locator('.idea a.src[target=_blank]').count()===await p.locator('.idea').count(),'chaque idée a son lien');
- await p.click('[data-is=diner]');await p.click('[data-if=rapide]');await p.waitForTimeout(100);console.log('rapides midi',await p.locator('.idea').count());
- await p.click('.idea [data-plan]');await p.waitForTimeout(100);await p.click('#sheet [value=ok]');await p.waitForTimeout(150);
+ console.log('catégories',(await p.locator('#vIdees section.group h3').allInnerTexts()).join(' | '));
+ check(await p.locator('#vIdees section.group').count()>=5,'recettes rangées par catégorie');
+ await p.click('[data-is=tous]');await p.waitForTimeout(100);check(await p.locator('#vIdees .rec').count()===57,'57 recettes');
+ await p.click('#vIdees [data-open="i:waterzooi"]');await p.waitForTimeout(100);
+ check(/Waterzooi-de-poulet/.test(await p.evaluate(()=>(document.querySelector('#sheet a.src')||{}).href||'')),'fiche avec lien Delhaize');
+ check(await p.locator('#sheet .ings li').count()===5,'fiche : ingrédients');await p.screenshot({path:SP+'/courses-fiche.png'});
+ await p.click('#sheet [value=sel]');await p.waitForTimeout(100);
+ for(const id of ['i:stoemp','i:shakshuka'])await p.click(`#vIdees [data-sel="${id}"]`);
+ await p.waitForTimeout(100);check((await txt(p,'#selBar')).includes('3 recettes'),'barre de sélection');
+ check(await p.locator('#vIdees .rec.on').count()===3,'lignes cochées');await p.screenshot({path:SP+'/courses-selection.png'});
+ const listBefore=await p.evaluate(()=>__db.cuisine_items.filter(i=>i.list).length);
+ await p.click('[data-selshop]');await p.waitForTimeout(150);
+ check(await p.evaluate(()=>__db.cuisine_items.filter(i=>i.list).length)>listBefore,'courses des recettes choisies');
+ check(await p.evaluate(()=>__db.cuisine_items.some(i=>i.key==='poireau'&&i.list)),'poireaux sur la liste');
+ const mealsBefore=await p.evaluate(()=>__db.cuisine_meals.length);
+ await p.click('[data-selplan]');await p.waitForTimeout(150);check(await p.locator('#sheet .prow').count()===3,'feuille planifier 3');await p.screenshot({path:SP+'/courses-planifier.png'});
+ await p.click('#sheet [value=ok]');await p.waitForTimeout(250);
+ const nm=await p.evaluate(()=>__db.cuisine_meals.length);console.log('repas',mealsBefore,'→',nm);check(nm===mealsBefore+3,'3 repas planifiés');
+ check(await p.evaluate(()=>['Waterzooi de poulet','Shakshuka'].every(t=>__db.cuisine_meals.some(m=>m.title===t&&m.recipe))),'repas avec recette');
+ check(!(await p.locator('#selBar').count()),'sélection vidée');
  await p.click('[data-newrec]');await p.fill('#sheet [name=title]','lasagnes de mamie');await p.fill('#sheet [name=ing]','Haché\nFeuilles de lasagne\nBéchamel');await p.click('#sheet [value=ok]');await p.waitForTimeout(200);
  check(await p.evaluate(()=>__db.cuisine_recipes.some(r=>r.title==='Lasagnes de mamie'&&r.ingredients.length===3)),'recette maison');
  check((await txt(p,'#vIdees')).includes('Lasagnes de mamie'),'recette visible');

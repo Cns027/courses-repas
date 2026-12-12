@@ -252,7 +252,7 @@ function render() {
   const n = S.items.filter(i => i.list).length; $('#badge').hidden = !n; $('#badge').textContent = n;
   for (const b of document.querySelectorAll('.tabbar button')) { if (b.dataset.tab === S.tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current') }
   for (const v of ['repas', 'courses', 'placard', 'idees']) $('#v' + cap(v)).hidden = v !== S.tab;
-  $('#title').textContent = { repas: 'Repas', courses: 'Courses', placard: 'À la maison', idees: 'Idées de repas' }[S.tab];
+  $('#title').textContent = { repas: 'Repas', courses: 'Courses', placard: 'À la maison', idees: 'Recettes' }[S.tab];
   ({ repas: renderRepas, courses: renderCourses, placard: renderPlacard, idees: renderIdees })[S.tab]();
 }
 document.querySelector('.tabbar').onclick = e => { const b = e.target.closest('[data-tab]'); if (!b) return; S.tab = b.dataset.tab; render(); scrollTo(0, 0) };
@@ -432,38 +432,121 @@ function itemSheet(it) {
   });
 }
 
-/* ----- Idées ----- */
+/* ----- Recettes ----- */
 // Lien vers la recette d'origine (préparation complète sur le site source).
 const srcLink = i => i && i.src ? '<a class="src" href="' + esc(i.src) + '" target="_blank" rel="noopener">Voir la recette sur ' + esc(window.SOURCE || 'le site') + ' ↗</a>' : '';
-function ideaCard(x, ctx) {
-  const { i, s } = x;
-  const info = [i.t ? i.t + ' min' : '', slotLabel(i.slot === 'tous' ? 'tous' : i.slot)].filter(Boolean).join(' · ');
-  return '<article class="idea"><div class="hd"><div><h3>' + esc(i.title) + (i.mine ? '<span class="tag mine">maison</span>' : '') + (i.tags || []).map(t => '<span class="tag">' + t + '</span>').join('') + '</h3><div class="info">' + esc(info) + '</div></div>'
-    + '<span class="score' + (s.ratio === 1 ? ' full' : '') + '">' + (s.ratio === 1 ? 'Tout est là' : s.have + '/' + s.total) + '</span></div>'
-    + '<div class="chips">' + i.ing.map(n => '<span class="chip ' + (hasHome(n) ? 'have' : 'miss') + '">' + esc(n) + '</span>').join('') + '</div>'
-    + (i.note ? '<p class="note">' + esc(i.note) + '</p>' : '') + srcLink(i)
-    + '<div class="btns"><button class="btn small" data-plan="' + esc(i.id) + '">Planifier</button>' + (s.miss.length ? '<button class="btn small ghost" style="background:var(--paper)" data-shop="' + esc(i.id) + '">Ajouter ce qui manque (' + s.miss.length + ')</button>' : '') + (i.mine ? '<button class="btn small ghost" style="background:var(--paper)" data-rec="' + esc(i.rid) + '">Modifier</button>' : '') + '</div></article>';
+S.sel = new Set(JSON.parse(localStorage.getItem('cr:sel') || '[]')); // recettes cochées
+const saveSel = () => localStorage.setItem('cr:sel', JSON.stringify([...S.sel]));
+const selIdeas = () => [...S.sel].map(ideaById).filter(Boolean);
+const catLabel = id => (window.CATEGORIES.find(c => c.id === id) || { label: 'Autres' }).label;
+const catOf = i => i.mine ? 'mine' : i.cat || 'autre';
+const ingSt = n => hasHome(n) ? '<span class="ok">À la maison</span>' : (itemOf(n) || {}).list ? '<span class="on">Sur la liste</span>' : '<span class="no">Manque</span>';
+function recipeRow({ i, s }) {
+  const on = S.sel.has(i.id);
+  const meta = [i.t ? i.t + ' min' : '', ...(i.tags || [])].filter(Boolean).join(' · ');
+  return '<li class="row rec' + (on ? ' on' : '') + '"><button class="sel" data-sel="' + esc(i.id) + '" aria-pressed="' + on + '" aria-label="Choisir : ' + esc(i.title) + '"><span class="box"><svg><use href="#i-check"/></svg></span></button>'
+    + '<button class="open" data-open="' + esc(i.id) + '"><span><span class="nm">' + esc(i.title) + '</span><span class="meta">' + esc(meta) + (meta ? ' · ' : '')
+    + (s.ratio === 1 ? '<span class="ok">tout est à la maison</span>' : s.have + '/' + s.total + ' à la maison') + '</span></span></button></li>';
 }
 function renderIdees() {
   const q = norm(S.ideeQ), f = S.ideeF;
   let list = rankIdeas(S.ideeSlot === 'tous' ? null : S.ideeSlot).filter(x => !q || norm(x.i.title + ' ' + x.i.ing.join(' ')).includes(q));
   if (f === 'ok') list = list.filter(x => x.s.ratio >= .75); else if (f === 'mine') list = list.filter(x => x.i.mine); else if (f) list = list.filter(x => (x.i.tags || []).includes(f));
   const F = [['', 'Toutes'], ['ok', 'Presque tout à la maison'], ['rapide', 'Rapide'], ['congélo', 'Se congèle'], ['végé', 'Végé'], ['mine', 'Nos recettes']];
+  const cats = [{ id: 'mine', label: 'Nos recettes' }, ...window.CATEGORIES, { id: 'autre', label: 'Autres' }].map(c => ({ ...c, xs: list.filter(x => catOf(x.i) === c.id) })).filter(c => c.xs.length);
   let h = '<div class="seg" role="group" aria-label="Moment">' + [['souper', 'Souper · soir'], ['diner', 'Dîner · midi'], ['tous', 'Tout']].map(([k, l]) => '<button data-is="' + k + '" aria-pressed="' + (S.ideeSlot === k) + '">' + l + '</button>').join('') + '</div>'
     + '<input id="ideeQ" type="search" placeholder="Chercher un plat, un ingrédient…" value="' + esc(S.ideeQ) + '" aria-label="Chercher">'
     + '<div class="filters">' + F.map(([k, l]) => '<button class="chip" data-if="' + k + '" aria-pressed="' + (f === k) + '">' + l + '</button>').join('') + '</div>'
-    + '<button class="btn ghost wide" data-newrec><svg><use href="#i-plus"/></svg>Ajouter une recette à nous</button>';
-  h += list.length ? list.map(x => ideaCard(x)).join('') : '<div class="empty card"><b>Aucune idée trouvée</b>Essayez un autre mot ou un autre filtre.</div>';
+    + (cats.length > 1 ? '<nav class="cats" aria-label="Catégories">' + cats.map(c => '<button class="chip" data-go="' + c.id + '">' + esc(c.label) + ' <small>' + c.xs.length + '</small></button>').join('') + '</nav>' : '')
+    + '<p class="note">Cochez les recettes qui vous tentent, puis planifiez-les ou ajoutez ce qui manque à la liste. Touchez un plat pour voir ses ingrédients.</p>';
+  h += cats.length ? cats.map(c => '<section class="group" id="cat-' + c.id + '"><h3>' + esc(c.label) + ' <small>' + c.xs.length + '</small></h3><ul class="rows">' + c.xs.map(recipeRow).join('') + '</ul></section>').join('')
+    : '<div class="empty card"><b>Aucune recette trouvée</b>Essayez un autre mot ou un autre filtre.</div>';
+  h += '<button class="btn ghost wide" data-newrec><svg><use href="#i-plus"/></svg>Ajouter une recette à nous</button>';
   $('#vIdees').innerHTML = h;
+  selBar();
   const qi = $('#ideeQ'); qi.oninput = () => { S.ideeQ = qi.value; clearTimeout(qi._t); qi._t = setTimeout(() => { const p = qi.selectionStart; renderIdees(); const n = $('#ideeQ'); n.focus(); n.setSelectionRange(p, p) }, 250) };
+}
+// Barre en bas de l'écran quand des recettes sont cochées.
+function selBar() {
+  const n = selIdeas().length; let bar = $('#selBar');
+  if (!n) { if (bar) bar.remove(); return }
+  if (!bar) { bar = document.createElement('div'); bar.id = 'selBar'; bar.className = 'selbar'; $('#vIdees').append(bar) }
+  const miss = selMissing().length;
+  bar.innerHTML = '<div><b>' + n + ' recette' + (n > 1 ? 's' : '') + '</b><button type="button" class="linkish" data-selclear>Tout décocher</button></div>'
+    + '<div class="btns">' + (miss ? '<button class="btn small ghost" data-selshop>Courses (' + miss + ')</button>' : '') + '<button class="btn small" data-selplan>Planifier</button></div>';
+}
+function toggleSel(id) {
+  if (S.sel.has(id)) S.sel.delete(id); else S.sel.add(id);
+  saveSel();
+  const b = document.querySelector('#vIdees [data-sel="' + CSS.escape(id) + '"]');
+  if (b) { b.setAttribute('aria-pressed', S.sel.has(id)); b.closest('.row').classList.toggle('on', S.sel.has(id)) }
+  selBar();
+}
+// Ingrédients qui manquent pour les recettes cochées (pas encore sur la liste).
+const selMissing = () => [...new Map(selIdeas().flatMap(i => scoreOf(i).miss).filter(n => !(itemOf(n) || {}).list).map(n => [norm(n), n])).values()];
+function shopSel() {
+  const miss = selMissing(); for (const n of miss) setItem(n, { list: true, cart: false });
+  toast(miss.length + ' article' + (miss.length > 1 ? 's' : '') + ' ajouté' + (miss.length > 1 ? 's' : '') + ' à la liste', 'Voir', () => { S.tab = 'courses'; render(); scrollTo(0, 0) });
+}
+// Planifier toutes les recettes cochées : chacune sur la prochaine case libre, modifiable.
+function planMany() {
+  const ideas = selIdeas(); if (!ideas.length) return;
+  const days = Array.from({ length: 14 }, (_, k) => ymd(dayAt(k))), late = new Date().getHours() >= 14;
+  const taken = new Set(S.meals.map(m => m.day + '|' + m.slot));
+  const plan = ideas.map(i => {
+    const order = i.slot === 'diner' ? ['diner'] : i.slot === 'souper' ? ['souper'] : ['souper', 'diner'];
+    for (const d of days) for (const s of order) if (!taken.has(d + '|' + s) && !(d === days[0] && s === 'diner' && late)) { taken.add(d + '|' + s); return { i, d, s } }
+    return { i, d: days[0], s: order[0] };
+  });
+  const dayOpts = (sel, slot) => days.map(d => '<option value="' + d + '"' + (d === sel ? ' selected' : '') + '>' + dayName(d) + ' ' + dayShort(d) + '</option>').join('');
+  openSheet('<h2>Planifier ' + ideas.length + ' recette' + (ideas.length > 1 ? 's' : '') + '</h2><p class="note">Chaque plat est mis sur la prochaine case libre. Changez le jour ou le moment si besoin.</p>'
+    + '<div class="plan">' + plan.map((p, k) => '<div class="prow"><b>' + esc(p.i.title) + '</b><div class="two"><select name="d' + k + '" aria-label="Jour">' + dayOpts(p.d) + '</select><select name="s' + k + '" aria-label="Moment">' + SLOTS.map(s => '<option value="' + s.id + '"' + (s.id === p.s ? ' selected' : '') + '>' + s.label + '</option>').join('') + '</select></div><span class="meta" data-warn="' + k + '"></span></div>').join('') + '</div>'
+    + '<label class="check"><input type="checkbox" name="shop" checked> Mettre ce qui manque sur la liste de courses</label>'
+    + '<div class="foot"><button class="btn ghost" value="cancel">Annuler</button><button class="btn" value="ok">Planifier</button></div>', {
+    init: f => {
+      // Prévenir si une case est déjà prise (par un repas prévu ou une autre recette de la liste).
+      const warn = () => plan.forEach((_, k) => {
+        const d = f['d' + k].value, s = f['s' + k].value, m = mealAt(d, s), twin = plan.some((_, j) => j < k && f['d' + j].value === d && f['s' + j].value === s);
+        f.querySelector('[data-warn="' + k + '"]').textContent = twin ? 'Même case qu\'un plat au-dessus : il sera remplacé.' : m ? 'Remplace « ' + m.title + ' »' : '';
+      });
+      f.onchange = warn; warn();
+    },
+    ok: f => {
+      const all = [];
+      plan.forEach((p, k) => { setMeal(f['d' + k].value, f['s' + k].value, { title: p.i.title, recipe: p.i.id, ingredients: p.i.ing }); all.push(...scoreOf(p.i).miss) });
+      if (f.shop.checked) for (const n of new Set(all)) if (!(itemOf(n) || {}).list) setItem(n, { list: true, cart: false });
+      S.sel.clear(); saveSel(); render();
+      toast(plan.length + ' repas planifié' + (plan.length > 1 ? 's' : ''), 'Voir', () => { S.tab = 'repas'; S.weekOff = 0; render(); scrollTo(0, 0) });
+    }
+  });
+}
+// Fiche d'une recette : ingrédients, lien, actions.
+function recipeView(i) {
+  if (!i) return;
+  const s = scoreOf(i), on = S.sel.has(i.id);
+  const info = [i.t ? i.t + ' min' : '', i.slot === 'tous' ? 'Dîner ou souper' : slotLabel(i.slot), i.mine ? 'Nos recettes' : catLabel(i.cat)].filter(Boolean).join(' · ');
+  openSheet('<h2>' + esc(i.title) + '</h2><p class="note">' + esc(info) + (i.tags || []).map(t => '<span class="tag">' + t + '</span>').join('') + '</p>'
+    + (i.ing.length ? '<ul class="ings">' + i.ing.map(n => '<li>' + esc(n) + ingSt(n) + '</li>').join('') + '</ul>' : '')
+    + (i.note ? '<p class="note">' + esc(i.note) + '</p>' : '') + srcLink(i)
+    + (s.miss.some(n => !(itemOf(n) || {}).list) ? '<button class="btn ghost" value="shop">Ajouter ce qui manque à la liste</button>' : '')
+    + '<div class="foot">' + (i.mine ? '<button class="btn ghost" value="edit">Modifier</button>' : '')
+    + '<button class="btn ghost" value="sel">' + (on ? 'Retirer du choix' : 'Choisir') + '</button><button class="btn" value="plan">Planifier</button></div>', {
+    sel: () => toggleSel(i.id),
+    plan: () => setTimeout(() => planSheet(i), 50),
+    shop: () => { const m = s.miss.filter(n => !(itemOf(n) || {}).list); for (const n of m) setItem(n, { list: true, cart: false }); toast(m.length + ' article' + (m.length > 1 ? 's' : '') + ' ajouté' + (m.length > 1 ? 's' : '') + ' à la liste') },
+    edit: () => setTimeout(() => recipeSheet(S.recipes.find(r => r.id === i.rid)), 50)
+  });
 }
 $('#vIdees').onclick = e => {
   const s = e.target.closest('[data-is]'); if (s) { S.ideeSlot = s.dataset.is; return renderIdees() }
   const f = e.target.closest('[data-if]'); if (f) { S.ideeF = f.dataset.if; return renderIdees() }
-  const p = e.target.closest('[data-plan]'); if (p) return planSheet(ideaById(p.dataset.plan));
-  const sh = e.target.closest('[data-shop]'); if (sh) { const i = ideaById(sh.dataset.shop), miss = scoreOf(i).miss; for (const n of miss) setItem(n, { list: true, cart: false }); return toast(miss.length + ' article' + (miss.length > 1 ? 's' : '') + ' ajouté' + (miss.length > 1 ? 's' : '') + ' à la liste') }
+  const g = e.target.closest('[data-go]'); if (g) { const el = document.getElementById('cat-' + g.dataset.go); if (el) el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); return }
+  const sl = e.target.closest('[data-sel]'); if (sl) return toggleSel(sl.dataset.sel);
+  const o = e.target.closest('[data-open]'); if (o) return recipeView(ideaById(o.dataset.open));
+  if (e.target.closest('[data-selclear]')) { S.sel.clear(); saveSel(); return renderIdees() }
+  if (e.target.closest('[data-selshop]')) return shopSel();
+  if (e.target.closest('[data-selplan]')) return planMany();
   if (e.target.closest('[data-newrec]')) return recipeSheet();
-  const r = e.target.closest('[data-rec]'); if (r) recipeSheet(S.recipes.find(x => x.id === r.dataset.rec));
 };
 // Choisir le jour et le moment pour une idée.
 function planSheet(idea) {
@@ -605,6 +688,7 @@ function openSheet(html, handlers = {}) {
   const dlg = $('#dlg'), f = $('#sheet');
   if (dlg.open) dlg.close();
   f.innerHTML = '<button type="button" class="icon x" aria-label="Fermer" data-x>✕</button>' + html;
+  f.onchange = f.oninput = null; // une feuille ne garde pas les écouteurs de la précédente
   const close = () => dlg.close();
   f.onclick = e => { if (e.target.closest('[data-x]')) return close(); handlers.click && handlers.click(e, close) };
   const run = v => {

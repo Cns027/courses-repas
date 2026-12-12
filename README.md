@@ -8,7 +8,10 @@ App iPhone (web installable) pour la liste de courses et les repas de la semaine
 - **Courses** : liste rangée par rayon ; on coche ce qui est dans le caddie ; « Terminer les courses » (magasin et montant
   facultatifs) met les articles dans « À la maison » et garde l'historique avec le total du mois.
 - **À la maison** : ce qu'on a dans le frigo et les armoires ; « Fini » remet l'article sur la liste.
-- **Idées** : 57 dîners et soupers tirés des recettes de [Delhaize](https://www.delhaize.be/fr/recettes) (`idees.js`,
+- **Recettes** : page rangée par catégorie (plats belges, pâtes, viande, poisson, œufs, végé, soupes, salades…).
+  On coche les recettes qui tentent, puis « Planifier » les place sur les prochaines cases libres de la semaine
+  et « Courses » ajoute ce qui manque à la liste. Touchez un plat pour voir ses ingrédients.
+  57 dîners et soupers tirés des recettes de [Delhaize](https://www.delhaize.be/fr/recettes) (`idees.js`,
   dont des plats belges) et les recettes de la famille, classés par ce qu'il reste à acheter ; filtres rapide
   (30 min ou moins), se congèle, végé, presque tout à la maison. L'app ne reprend que le nom du plat et ses
   ingrédients : chaque idée renvoie vers la page Delhaize pour les quantités et la préparation.
